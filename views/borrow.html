@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý mượn trả sách</title>
+    <style>
+        /* CSS cơ bản */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+        }
+
+        /* Khung chia 2 cột chính */
+        .wrapper-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Thanh bên trái (Sidebar) chuẩn màu Dashboard */
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+        .sidebar .logo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #34495e;
+            color: white;
+            margin-bottom: 15px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar ul li a {
+            display: block;
+            color: #ecf0f1;
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .sidebar ul li a:hover {
+            background-color: #34495e;
+        }
+        /* Nút Mượn trả đang được kích hoạt */
+        .sidebar ul li a.active {
+            background-color: #34495e;
+            border-left: 4px solid #3498db;
+            font-weight: bold;
+        }
+        .sidebar ul li a.logout-btn {
+            color: #e74c3c;
+        }
+
+        /* Vùng nội dung bên phải */
+        .main-content-area {
+            flex: 1;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        .main-content-area .page-title {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        /* Đưa margin-top vào đây để xóa lỗi gạch vàng inline style */
+        .main-content-area .section-title {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .main-content-area .table-title {
+            color: #2c3e50;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        /* Form container & Thao tác */
+        .form-box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button[type="submit"] {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button[type="submit"]:hover {
+            background-color: #27ae60;
+        }
+
+        /* Định dạng bảng dữ liệu hiện đại sạch đẹp */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .custom-table th, .custom-table td {
+            padding: 14px 20px;
+            text-align: left;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .custom-table th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .custom-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Dòng thông báo trống */
+        .custom-table td.empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        /* Badge Trạng thái mượn trả */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .badge-borrowed {
+            background-color: #ffeaa7;
+            color: #d63031;
+        }
+        .badge-returned {
+            background-color: #badc58;
+            color: #6ab04c;
+        }
+
+        /* Nút hành động trả sách nhanh */
+        .btn-return {
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .btn-return:hover {
+            background-color: #d35400;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper-container">
+
+        <div class="sidebar">
+            <div class="logo">📚 Library</div>
+            <ul>
+                <li><a href="dashboard.html">🏠 Trang chủ</a></li>
+                <li><a href="books.html" class="active">📖 Quản lý sách</a></li>
+                <li><a href="readers.html">👤 Độc giả</a></li>
+                <li><a href="borrow.html">🔄 Mượn trả</a></li>
+                <li><a href="statistics.html">📊 Thống kê</a></li>
+                <li><a href="/logout" class="logout-btn">🚪 Đăng xuất</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content-area">
+            <h1 class="page-title">Quản lý mượn trả sách</h1>
+
+            <div class="form-box">
+                <h3 class="section-title">Tạo phiếu mượn sách</h3>
+                <form id="borrowForm">
+                    <div class="form-group">
+                        <label for="readerSelect">Chọn độc giả:</label>
+                        <select id="readerSelect" required>
+                            <option value="">-- Chọn độc giả --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bookSelect">Chọn sách mượn:</label>
+                        <select id="bookSelect" required>
+                            <option value="">-- Chọn sách --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="borrowDate">Ngày mượn:</label>
+                        <input type="date" id="borrowDate" required>
+                    </div>
+
+                    <button type="submit">Xác nhận mượn</button>
+                </form>
+            </div>
+
+            <h3 class="table-title">Nhật ký mượn / trả sách</h3>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Người mượn</th>
+                        <th>Tên sách</th>
+                        <th>Ngày mượn</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody id="borrowBody">
+                    <tr>
+                        <td colspan="4" class="empty-message">Đang tải nhật ký dữ liệu mượn trả...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const borrowForm = document.getElementById('borrowForm');
+        const readerSelect = document.getElementById('readerSelect');
+        const bookSelect = document.getElementById('bookSelect');
+        const tbody = document.getElementById('borrowBody');
+
+        // Khởi tạo đặt ngày mượn tự động là ngày hôm nay
+        document.getElementById('borrowDate').value = new Date().toISOString().substring(0, 10);
+
+        // 1. TẢI DANH SÁCH ĐỘC GIẢ VÀ SÁCH ĐỔ VÀO THẺ SELECT
+        function loadSelectors() {
+            // Đổ danh sách độc giả công khai từ API /readers
+            fetch('/readers')
+                .then(res => res.json())
+                .then(readers => {
+                    readerSelect.innerHTML = '<option value="">-- Chọn độc giả --</option>';
+                    readers.forEach(r => {
+                        readerSelect.innerHTML += `<option value="${r.id}">${r.fullname} (Lớp: ${r.class_name || 'X'})</option>`;
+                    });
+                })
+                .catch(err => console.error("Lỗi lấy danh sách độc giả:", err));
+
+            // Đổ danh sách sách công khai từ API /books
+            fetch('/books')
+                .then(res => res.json())
+                .then(books => {
+                    bookSelect.innerHTML = '<option value="">-- Chọn sách --</option>';
+                    books.forEach(b => {
+                        if (b.quantity > 0) {
+                            bookSelect.innerHTML += `<option value="${b.id}">${b.title} (Kho còn: ${b.quantity})</option>`;
+                        } else {
+                            bookSelect.innerHTML += `<option value="${b.id}" disabled style="color:red;">${b.title} (Hết hàng)</option>`;
+                        }
+                    });
+                })
+                .catch(err => console.error("Lỗi lấy danh sách sách:", err));
+        }
+
+        // 2. TẢI NHẬT KÝ LỊCH SỬ MƯỢN TRẢ SÁCH
+        function loadBorrowRecords() {
+            fetch('/borrow')
+                .then(res => res.json())
+                .then(data => {
+                    tbody.innerHTML = '';
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="empty-message">Chưa có bản ghi nhật ký mượn trả nào.</td></tr>';
+                        return;
+                    }
+                    data.forEach(row => {
+                        let statusHTML = '';
+                        if (row.status === 'borrowed') {
+                            statusHTML = `<span class="badge badge-borrowed">🔴 Đang mượn</span>
+                                          <button class="btn-return" onclick="returnBook(${row.id})">Trả sách</button>`;
+                        } else {
+                            statusHTML = `<span class="badge badge-returned">🟢 Đã trả (${row.return_date || ''})</span>`;
+                        }
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><strong>${row.fullname}</strong></td>
+                                <td>${row.title}</td>
+                                <td>${row.borrow_date}</td>
+                                <td>${statusHTML}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(err => {
+                    console.error("Lỗi tải nhật ký:", err);
+                    tbody.innerHTML = '<tr><td colspan="4" class="empty-message" style="color:red;">Không thể kết nối danh sách dữ liệu.</td></tr>';
+                });
+        }
+
+        // 3. THỰC HIỆN GỬI YÊU CẦU TẠO PHIẾU MƯỢN SÁCH MỚI
+        borrowForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const reader_id = readerSelect.value;
+            const book_id = bookSelect.value;
+            const borrow_date = document.getElementById('borrowDate').value;
+
+            fetch('/borrow/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reader_id, book_id, return_deadline: borrow_date })
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert('Đã phê duyệt phiếu mượn sách thành công!');
+                    loadSelectors();       // Làm mới lại số lượng sách trong kho
+                    loadBorrowRecords();   // Cập nhật dòng lịch sử
+                } else {
+                    res.text().then(text => alert('Không thành công: ' + text));
+                }
+            })
+            .catch(err => console.error("Lỗi gửi dữ liệu:", err));
+        });
+
+        // 4. THỰC HIỆN GỬI YÊU CẦU TRẢ SÁCH
+        function returnBook(recordId) {
+            if (confirm("Hệ thống xác nhận độc giả mang trả cuốn sách này đúng không?")) {
+                fetch(`/borrow/return/${recordId}`, {
+                    method: 'PUT'
+                })
+                .then(res => {
+                    if (res.ok) {
+                        alert("Xử lý trả lại sách vào kho thành công!");
+                        loadSelectors();
+                        loadBorrowRecords();
+                    } else {
+                        alert("Xử lý thất bại.");
+                    }
+                })
+                .catch(err => console.error("Lỗi hệ thống mượn trả:", err));
+            }
+        }
+
+        // Tự động kích hoạt quét dữ liệu khi mở giao diện
+        document.addEventListener("DOMContentLoaded", () => {
+            loadSelectors();
+            loadBorrowRecords();
+        });
+    </script>
+</body>
+</html>

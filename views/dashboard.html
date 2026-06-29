@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Hệ thống quản lý thư viện</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>📚 Library</h2>
+    <a href="dashboard.html">🏠 Trang chủ</a>
+    <a href="books.html" class="active">📖 Quản lý sách</a>
+    <a href="readers.html">👤 Độc giả</a>
+    <a href="borrow.html">🔄 Mượn trả</a>
+    <a href="statistics.html">📊 Thống kê</a>
+    <a href="/logout" class="logout-btn">🚪 Đăng xuất</a>
+</div>
+
+    <div class="main">
+        <h1>Hệ thống quản lý thư viện thông minh</h1>
+        
+        <div class="card-container">
+            <div class="card">
+                <h3>Tổng số sách</h3>
+                <p id="totalBooks">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Độc giả</h3>
+                <p id="totalReaders">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Lượt mượn</h3>
+                <p id="totalBorrows">0</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+        // Sửa đường dẫn thành /statistics/data (hoặc đường dẫn tương ứng trong router của bạn)
+        fetch("/statistics/data") 
+            .then(res => {
+                if (!res.ok) throw new Error("Lỗi tải dữ liệu");
+                return res.json();
+            })
+            .then(data => {
+                // Đảm bảo ID trong HTML khớp với thuộc tính trong object 'data'
+                document.getElementById("totalBooks").innerText = data.totalBooks || 0;
+                document.getElementById("totalReaders").innerText = data.totalReaders || 0;
+                document.getElementById("totalBorrows").innerText = data.totalBorrowed || 0;
+            })
+            .catch(err => {
+                console.error("Đã xảy ra lỗi:", err);
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý độc giả</title>
+    <style>
+        /* CSS cơ bản hệ thống */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+        }
+
+        /* Khung chia 2 cột chính */
+        .wrapper-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Thanh bên trái (Sidebar) chuẩn màu Dashboard */
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+        .sidebar .logo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #34495e;
+            color: white;
+            margin-bottom: 15px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar ul li a {
+            display: block;
+            color: #ecf0f1;
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .sidebar ul li a:hover {
+            background-color: #34495e;
+        }
+        .sidebar ul li a.active {
+            background-color: #34495e;
+            border-left: 4px solid #3498db;
+            font-weight: bold;
+        }
+        .sidebar ul li a.logout-btn {
+            color: #e74c3c;
+        }
+
+        /* Vùng nội dung bên phải */
+        .main-content-area {
+            flex: 1;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        .main-content-area .page-title {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .main-content-area .section-title {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .main-content-area .table-title {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        /* Form Nhập Độc Giả Mới */
+        .form-box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button[type="submit"] {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        button[type="submit"]:hover {
+            background-color: #27ae60;
+        }
+
+        /* Định dạng bảng dữ liệu */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .custom-table th, .custom-table td {
+            padding: 14px 20px;
+            text-align: left;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .custom-table th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .custom-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        .custom-table td.empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper-container">
+
+        <div class="sidebar">
+            <div class="logo">📚 Library</div>
+            <ul>
+                <li><a href="dashboard.html">🏠 Trang chủ</a></li>
+                <li><a href="books.html" class="active">📖 Quản lý sách</a></li>
+                <li><a href="readers.html">👤 Độc giả</a></li>
+                <li><a href="borrow.html">🔄 Mượn trả</a></li>
+                <li><a href="statistics.html">📊 Thống kê</a></li>
+                <li><a href="/logout" class="logout-btn">🚪 Đăng xuất</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content-area">
+            <h1 class="page-title">Quản lý độc giả</h1>
+
+            <div class="form-box">
+                <h3 class="section-title">Thêm độc giả mới</h3>
+                <form id="addReaderForm">
+                    <div class="form-group">
+                        <label for="fullname">Họ và tên:</label>
+                        <input type="text" id="fullname" placeholder="Nhập tên độc giả..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Số điện thoại:</label>
+                        <input type="text" id="phone" placeholder="Nhập số điện thoại...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="className">Lớp:</label>
+                        <input type="text" id="className" placeholder="Nhập tên lớp (ví dụ: 12A1)...">
+                    </div>
+
+                    <button type="submit">Thêm độc giả</button>
+                </form>
+            </div>
+
+            <h3 class="table-title">Danh sách độc giả hiện tại</h3>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Tên độc giả</th>
+                        <th>Điện thoại</th>
+                        <th>Lớp</th>
+                    </tr>
+                </thead>
+                <tbody id="readerBody">
+                    <tr>
+                        <td colspan="3" class="empty-message">Đang tải nhật ký dữ liệu độc giả...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const tbody = document.getElementById('readerBody');
+        const addForm = document.getElementById('addReaderForm');
+
+        // Hàm tải danh sách độc giả từ server đổ vào bảng
+        function loadReaders() {
+            fetch('/readers')
+              .then(res => res.json())
+              .then(data => {
+                tbody.innerHTML = '';
+                if(data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="empty-message">Chưa có độc giả nào trong hệ thống.</td></tr>';
+                    return;
+                }
+                data.forEach(r => {
+                  const row = `
+                    <tr>
+                        <td>${r.fullname}</td>
+                        <td>${r.phone || "Chưa cập nhật"}</td>
+                        <td>${r.class_name || "Không có"}</td>
+                    </tr>`;
+                  tbody.innerHTML += row;
+                });
+              })
+              .catch(err => {
+                  console.error('Lỗi tải dữ liệu:', err);
+                  tbody.innerHTML = '<tr><td colspan="3" class="empty-message">Không thể kết nối dữ liệu từ server.</td></tr>';
+              });
+        }
+
+        // Sự kiện gửi form thêm độc giả lên server
+        addForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Chặn reload trang mặc định
+
+            const fullname = document.getElementById('fullname').value;
+            const phone = document.getElementById('phone').value;
+            const className = document.getElementById('className').value;
+
+            // Gửi request POST lên API backend xử lý thêm dữ liệu
+            fetch('/readers', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    fullname: fullname,
+                    phone: phone,
+                    class_name: className
+                })
+            })
+            .then(res => {
+                if(res.ok) {
+                    alert('Thêm độc giả mới thành công!');
+                    addForm.reset(); // Xóa sạch dữ liệu vừa gõ ở ô input
+                    loadReaders();   // Tải lại danh sách bảng ngay lập tức
+                } else {
+                    alert('Đã xảy ra lỗi khi thêm độc giả.');
+                }
+            })
+            .catch(err => console.error('Lỗi kết nối:', err));
+        });
+
+        // Chạy tải dữ liệu ngay khi vừa mở trang
+        loadReaders();
+    </script>
+
+</body>
+</html>

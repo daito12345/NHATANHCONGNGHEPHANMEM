@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sách</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Cấu hình layout chia làm 2 cột: Sidebar bên trái, Nội dung bên phải */
+        body {
+            display: flex;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+        }
+
+        /* Thanh bên trái (Sidebar) */
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            min-height: 100vh;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+        .sidebar .logo {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #34495e;
+            margin-bottom: 20px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar ul li a {
+            display: block;
+            color: #ecf0f1;
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .sidebar ul li a:hover, .sidebar ul li a.active {
+            background-color: #34495e;
+            border-left: 4px solid #3498db;
+        }
+
+        /* Vùng nội dung chính bên phải */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+        .sidebar ul li a.logout-btn {
+            color: #e74c3c !important;
+        }
+
+        /* CSS Bổ sung cho bảng danh sách sách */
+        .form-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button[type="submit"] {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button[type="submit"]:hover {
+            background-color: #2980b9;
+        }
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .custom-table th, .custom-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .custom-table th {
+            background-color: #3498db;
+            color: white;
+        }
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">📚 Library</div>
+        <ul>
+            <li><a href="dashboard.html">🏠 Trang chủ</a></li>
+            <li><a href="books.html" class="active">📖 Quản lý sách</a></li>
+            <li><a href="readers.html">👤 Độc giả</a></li>
+            <li><a href="borrow.html">🔄 Mượn trả</a></li>
+            <li><a href="statistics.html">📊 Thống kê</a></li>
+            <li><a href="/logout" class="logout-btn">🚪 Đăng xuất</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="main">
+            <h1>Quản lý sách</h1>
+
+            <div class="form-box">
+                <form id="bookForm">
+                    <div class="form-group">
+                        <label for="title">Tên sách:</label>
+                        <input type="text" id="title" placeholder="Tên sách" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="author">Tác giả:</label>
+                        <input type="text" id="author" placeholder="Tác giả" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Thể loại:</label>
+                        <input type="text" id="category" placeholder="Thể loại" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">Số lượng:</label>
+                        <input type="number" id="quantity" placeholder="Số lượng" min="1" required>
+                    </div>
+
+                    <button type="submit">Thêm sách</button>
+                </form>
+            </div>
+
+            <h2>Danh sách sách hiện có</h2>
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Tên sách</th>
+                        <th>Tác giả</th>
+                        <th>Thể loại</th>
+                        <th>Số lượng</th>
+                    </tr>
+                </thead>
+                <tbody id="bookBody">
+                    <tr>
+                        <td colspan="4" class="empty-message">Đang tải danh sách sách từ thư viện...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <script>
+        const bookForm = document.getElementById('bookForm');
+        const tbody = document.getElementById('bookBody');
+
+        // Hàm lấy dữ liệu sách từ SQLite đổ lên bảng
+        function loadBooks() {
+            fetch('/books')
+                .then(res => res.json())
+                .then(data => {
+                    tbody.innerHTML = '';
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="empty-message">Chưa có sách nào trong cơ sở dữ liệu.</td></tr>';
+                        return;
+                    }
+                    data.forEach(book => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${book.title}</td>
+                                <td>${book.author}</td>
+                                <td>${book.category}</td>
+                                <td>${book.quantity}</td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(err => {
+                    console.error("Lỗi tải danh sách sách:", err);
+                    tbody.innerHTML = '<tr><td colspan="4" class="empty-message" style="color: red;">Không thể kết nối lấy dữ liệu từ Server.</td></tr>';
+                });
+        }
+
+        // Sự kiện xử lý khi bấm nút "Thêm sách"
+        bookForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('title').value;
+            const author = document.getElementById('author').value;
+            const category = document.getElementById('category').value;
+            const quantity = document.getElementById('quantity').value;
+
+            fetch('/books', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, author, category, quantity })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    bookForm.reset(); // Xóa sạch dữ liệu ô nhập
+                    loadBooks();      // Cập nhật lại bảng ngay lập tức
+                } else {
+                    alert('Lỗi: Không thể thêm sách vào dữ liệu.');
+                }
+            })
+            .catch(err => console.error("Lỗi:", err));
+        });
+
+        // Tự động tải danh sách sách khi vừa mở trang lên
+        document.addEventListener("DOMContentLoaded", loadBooks);
+    </script>
+
+</body>
+</html>

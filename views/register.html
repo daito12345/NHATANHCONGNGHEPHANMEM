@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản - Hệ thống quản lý thư viện</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h2>Đăng ký tài khoản</h2>
+
+        <form action="/auth/register" method="POST">
+            
+            <div class="form-group">
+                <input type="text" name="fullname" placeholder="Họ tên" required>
+            </div>
+
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Tên đăng nhập" required>
+            </div>
+
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Mật khẩu" required>
+            </div>
+
+<div class="form-group">
+    <label for="role">Quyền hạn:</label>
+    <select name="role" id="role">
+        <option value="reader">Độc giả</option>
+        <option value="staff">Nhân viên</option>
+        <option value="admin">Quản trị viên</option>
+    </select>
+</div>
+            <button type="submit">Đăng ký</button>
+
+        </form>
+    </div>
+
+</body>
+</html>

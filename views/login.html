@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Hệ thống quản lý thư viện</title>
+    <!-- Sử dụng Font chữ Inter hiện đại -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome cho các biểu tượng (icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f0f4f8; /* Màu nền nhẹ nhàng */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            min-height: 500px;
+        }
+
+        /* Phần hình ảnh bên trái */
+        .login-image {
+            flex: 1;
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.4)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 40px;
+            color: #ffffff;
+        }
+
+        .login-image h3 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .login-image p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        /* Phần form bên phải */
+        .login-form-container {
+            flex: 1;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: #fffaf5; /* Màu nền hơi ngả vàng nhạt giống thiết kế */
+        }
+
+        .logo-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-header i {
+            font-size: 40px;
+            color: #438eb9;
+            margin-bottom: 15px;
+        }
+
+        .logo-header h2 {
+            color: #333;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group i {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 18px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e1e5eb;
+            border-radius: 30px; /* Bo tròn viền input */
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: transparent;
+        }
+
+        .form-group input:focus {
+            border-color: #559bd1;
+            box-shadow: 0 0 8px rgba(85, 155, 209, 0.2);
+        }
+
+        .options {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 25px;
+        }
+
+        .options a {
+            color: #666;
+            font-size: 14px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .options a:hover {
+            color: #559bd1;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .register-link {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .register-link a {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive cho điện thoại */
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+            .login-image {
+                min-height: 200px;
+                padding: 30px;
+            }
+            .login-form-container {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <!-- Cột hình ảnh minh họa -->
+        <div class="login-image">
+            <h3>Chào mừng bạn đến với Thư viện!</h3>
+            <p>Nâng cao kiến thức của bạn mỗi ngày.</p>
+        </div>
+
+        <!-- Cột form đăng nhập -->
+        <div class="login-form-container">
+            <div class="logo-header">
+                <i class="fas fa-book-reader"></i>
+                <h2>Đăng nhập</h2>
+            </div>
+
+            <!-- Form xử lý (giữ nguyên action và method của bạn) -->
+            <form action="/auth/login" method="POST">
+                
+                <div class="form-group">
+                    <i class="far fa-user"></i>
+                    <input type="text" name="username" placeholder="Tên đăng nhập" required>
+                </div>
+
+                <div class="form-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" placeholder="Mật khẩu" required>
+                </div>
+
+                <div class="options">
+                    <a href="#">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-submit">ĐĂNG NHẬP</button>
+
+                <div class="register-link">
+                    Chưa có tài khoản? <a href="./register.html">Đăng ký ngay</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
